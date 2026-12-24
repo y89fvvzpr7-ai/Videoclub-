@@ -41,28 +41,32 @@ for(let z=-6;z<=6;z+=4)caja(2,.05,.3,'#ffffff',0,3.37,z);
 
 function rotulo(t,col,w,x,y,z,ry=0){plano(w,w/4,mat({transparent:true,map:tex(512,128,g=>{g.textAlign='center';g.textBaseline='middle';g.font='56px Bungee,Impact,sans-serif';g.shadowColor=col;g.shadowBlur=24;g.fillStyle=col;g.fillText(t,256,64,490);g.fillStyle='#fff';g.shadowBlur=6;g.fillText(t,256,64,490)})}),x,y,z,ry)}
 
-const pelis=[['Noche de neón','Acción'],['El último casete','Drama'],['Robot en apuros','Comedia'],['La casa del sótano','Terror'],['Planeta Chicle','Ciencia ficción'],['Dos polis y un loro','Comedia'],['Marea roja','Aventuras'],['Verano del 94','Romance']];
-const cols=['#ff3d8b','#ffd400','#21c7c2','#ff7a1a','#7b2ff7','#1f9d55','#d7263d','#2274e0'];
-const caratulas=pelis.map(([t,g],i)=>mat({map:tex(128,192,c=>{c.fillStyle=cols[i];c.fillRect(0,0,128,192);c.fillStyle='#111';c.beginPath();c.arc(64,128,34+i*2,0,7);c.fill();c.fillStyle='#fff';c.fillRect(0,8,128,62);c.fillStyle='#1b1446';c.font='bold 17px sans-serif';c.textAlign='center';const p=t.split(' '),m=Math.ceil(p.length/2);c.fillText(p.slice(0,m).join(' '),64,34,120);c.fillText(p.slice(m).join(' '),64,56,120)})}));
-
+const listas=[["Acción", ["2001 Una odisea del espacio", "21 Black Jack", "60 Segundos", "88 Minutos", "Abre los Ojos", "Acero Puro", "Aeon Flux", "After Earth", "Ahora me ves (Extendida)", "Ajuste de Cuentas", "Al borde del Abismo", "Al filo del mañana", "Alex Rider Operación Stormbreaker", "Aliados", "Alien, el octavo pasajero", "American History X", "Apolo 13", "Appaloosa", "Arlington Road", "Arsene Lupin", "Asalto al tren Pelham 123", "Assassin's Creed", "Asuntos pendientes", "Avatar 1ª parte", "Avatar 3D", "Avatar 2ª parte", "Bajo Cero", "Barry Seal, el traficante", "Basic", "Los vigilantes de la playa", "Ben-Hur", "Beyond the Call to Duty", "Black Death", "Blackhat", "Blitz", "Blow", "Braveheart", "Bullitt", "Caminando entre las tumbas", "Catwoman", "Caza al asesino", "Cazafantasmas 1", "Celda 211", "Cellular", "Chacal", "Chappie", "Cobra", "Código esmeralda", "Código Fuente", "Colombiana", "Colonia V", "Combustión", "Con Air", "Contraband", "Corazones de acero", "Corrupción en Miami", "Cosas que hacer en Denver cuando estás muerto", "Crimen Organizado", "Criminal", "Crying Freeman", "Daño colateral", "Deep Impact", "Deja Vu", "Demolition Man", "Desde París con amor", "Destino Oculto", "Diablo", "Diamante de Sangre", "Distrito 9", "Django desencadenado", "Dolor y dinero", "Dominó", "Doom", "Dos Policías Rebeldes II", "Dos Policías Rebeldes", "Dragonball Evolution", "Drive", "E.T. el extraterrestre", "Capitán América (1990)", "El corredor del laberinto", "El Cuarto Ángel", "El Cuervo: Ciudad de Ángeles", "El Desafío 3D", "El desconocido", "El día de mañana", "El Efecto Mariposa 2", "El Efecto Mariposa", "El Equipo A", "El falsificado", "El Francotirador", "El fuego de la venganza", "El Guerrero Número 13", "El hombre de la máscara de hierro", "El hombre sin sombra", "El ilusionista", "El invitado", "El mensajero", "El Negociador (Eddie Murphy)", "El Número 23", "El planeta de los simios", "El príncipe de los ladrones", "El Protector", "El Quinto Elemento", "El renacido", "El rey Escorpión", "El Santo", "El séptimo hijo", "El tren de las 3:10", "El tren de los espías", "El Truco Final", "El Último Boy Scout", "El último cazador de brujas", "El Último Golpe", "El Último Gran Mago", "El último mohicano", "El último rey", "El Último Samurái 2", "El Último Samurái", "El único superviviente", "El único", "El vuelo", "Elektra", "Elysium", "En el corazón del mar", "En el ojo de la tormenta", "En la mente del asesino", "Encerrado", "Enemigo público", "Enemigos Públicos", "Equilibrium", "Eragon", "Estado de sitio", "Eternal", "Everest", "Exodus", "Extinction", "Final Fantasy", "Flash Gordon", "Frequency", "Gamer", "Gangs of New York", "Getaway", "Gladiator", "Godzilla", "Grupo 7", "Guardianes de la galaxia", "Guerra Mundial Z", "Hancock", "Heat", "Héroes del cielo", "Hitman Agente 47", "Hitman", "Hooligans", "Hostage", "Immortals", "Imparable", "In Time", "Independence Day", "Infiltrados", "Invencible", "Jack el caza gigantes", "Jack Ryan: Operación sombra", "Johnny Mnemonic", "Jóvenes sicarios", "Jugada Salvaje", "Jumper", "King Kong", "Kingsman: Servicio secreto", "La Asesina", "La bella durmiente", "La bella y la bestia", "La brújula dorada", "La búsqueda", "La conspiración", "La Conspiración del Silencio", "La gran evasión", "La gran muralla", "La invención de Hugo", "La isla de las cabezas cortadas", "La Isla", "La joven del agua", "La leyenda de Beowulf", "La Momia", "La Roca", "La sombra del diablo", "La última apuesta", "Ladrones de mentes", "Ladrones", "Las aventuras de Tintín", "Las tortugas ninja", "Legión", "Llamaradas", "Los seis signos de la luz", "Locke", "London Boulevard", "Los Goonies", "Los Inmortales: Juego final", "Los Intocables de Eliot Ness", "Los odiosos ocho", "Los reyes del crimen", "Los siete magníficos", "Los Tres Mosqueteros", "Los últimos caballeros", "Lucy", "Malditos Bastardos", "Maléfica", "Marea negra", "Marte", "Maverick", "Max Payne", "Mechanic Resurrection", "Megalodón", "Memento", "Minority Report", "Misión a Marte", "Munich", "Máximo Riesgo", "Need for Speed", "Negociador (1998)", "Negociador", "Next", "Nivel 13", "Noche y día", "Oblivion", "Operación Reno", "Operación Swordfish", "Operación U.N.C.L.E.", "Origen", "Pan: Viaje a Nunca Jamás", "Pandorum", "Pánico en el túnel", "Pánico Nuclear", "Parker", "Passengers", "Paw", "Payback", "Pearl Harbor", "Persiguiendo Mavericks", "Pesadillas", "Plan de escape", "Point Break 3D", "Policías corruptos", "Poseidón", "Predestination", "Prince of Persia", "Project Almanac", "Promesas del este", "Prueba de vida", "Push", "Red de mentiras", "Redención", "Resident Evil: Extinción", "Retroceder nunca, rendirse jamás", "Rey Arturo: Excalibur", "Rob Roy", "Robin Hood", "Robocop", "Ronin", "Rush", "Safe", "Salt", "Salvajes", "Salvar al soldado Ryan", "San Andrés", "Sed de venganza", "Serpico", "Shooter, el tirador", "Sicario", "Sin escalas", "Sin tregua", "Solo Dios perdona", "Speed", "Stargate", "Templario", "The Code", "The Deep Blue Sea", "The Equalizer", "The Faculty", "The Green Hornet", "The Guardian", "The Italian Job", "The Karate Kid", "The Matador", "The Mechanic", "The Punisher", "The Town", "The Wall", "Titanes", "Top Gun", "Desafío Total", "Traffic", "Tres60", "Última llamada", "Un domingo cualquiera", "Un golpe maestro", "V de Vendetta", "Vampiros de John Carpenter", "Venganza", "Vida", "Vikingos", "Volar por los aires", "Wanted", "Warcraft: El origen", "Who Am I", "Willow", "xXx", "Yo, Robot", "Zona Hostil"]], ["Drama", ["13 (Ruleta rusa)", "American Beauty", "Berlin Interior", "Birdman", "Crash", "Dos vidas", "Eduardo manostijeras", "El Hijo de la Novia 2001", "El Hijo de la Novia", "El Juez", "El medico", "Escarlata y negro", "Estudio 54", "Forres Gump", "Get Rich Or Die Trying", "klimt", "La Cocina Del Infierno", "La teoria del todo", "Lost in Translation", "Million Dollar Baby", "Nymphomaniac - Volumen 1", "Nymphomaniac 2", "Panico en needle park", "Revenge", "Salvar Al Soldado Ryan", "Siempre Alice", "The Beach-La Playa"]], ["Histórica", ["Capitan Phillips (2013)", "Diana", "Disparando a perros", "El expreso de medianoche", "El lobo de Wall Street", "Escobar - Paraiso perdido", "Exodus Dioses y reyes", "Gal", "Jobs (2013)", "Kurt Cobain Montage Of Heck 2015", "Mandela", "Noe", "Trece Dias", "Che El Argentino", "Che.Guerrilla.(2008)"]]];
+const pelis=[],cols=['#ff3d8b','#ffd400','#21c7c2','#ff7a1a','#7b2ff7','#1f9d55','#d7263d','#2274e0'];
+function texto(c,t,x,y,w,alto){let l='',lineas=[];for(const p of t.split(' ')){const n=l?l+' '+p:p;if(l&&c.measureText(n).width>w){lineas.push(l);l=p}else l=n}lineas.push(l);lineas.forEach((v,i)=>c.fillText(v,x,y+i*alto,w))}
+const caratulas=[];
+function caratula(k){return caratulas[k]||(caratulas[k]=mat({map:tex(128,192,c=>{c.fillStyle=cols[k%8];c.fillRect(0,0,128,192);c.fillStyle='#fff';c.fillRect(6,30,116,132);c.fillStyle='#1b1446';c.font='bold 18px sans-serif';c.textAlign='center';texto(c,pelis[k][0],64,56,108,21)})}))}
 const tocables=[];
-function estante(x,z,ry,largo){
+function estante(x,z,ry,largo,sec){
   const g=new THREE.Group();g.position.set(x,0,z);g.rotation.y=ry;S.add(g);
   const geo=new THREE.PlaneGeometry(.34,.5),n=Math.floor(largo/.42);
-  [.45,1.08,1.71].forEach((y,f)=>{
+  [.45,1.08,1.71,2.34].forEach(y=>{
     const b=new THREE.Mesh(new THREE.BoxGeometry(largo,.06,.25),mat({color:'#ffd400'}));b.position.set(0,y-.28,0);g.add(b);
-    for(let i=0;i<n;i++){const k=(i*3+f*5+Math.abs(Math.round(x+z)))%8,m=new THREE.Mesh(geo,caratulas[k]);m.position.set((i-(n-1)/2)*.42,y,.05);m.userData.k=k;g.add(m);tocables.push(m)}
+    for(let i=0;i<n&&cola[sec].length;i++){const k=pelis.push([cola[sec].shift(),listas[sec][0]])-1,m=new THREE.Mesh(geo,caratula(k));m.position.set((i-(n-1)/2)*.42,y,.05);m.userData.k=k;g.add(m);tocables.push(m)}
   });
-  const fondo=new THREE.Mesh(new THREE.BoxGeometry(largo,2,.06),mat({color:'#15102f'}));fondo.position.set(0,1,-.1);g.add(fondo);
+  const fondo=new THREE.Mesh(new THREE.BoxGeometry(largo,2.6,.06),mat({color:'#15102f'}));fondo.position.set(0,1.3,-.1);g.add(fondo);
 }
-estante(-5.7,-1,Math.PI/2,13);estante(5.7,-1,-Math.PI/2,13);
-[-1.7,1.7].forEach(x=>{estante(x-.16,-1.5,-Math.PI/2,6);estante(x+.16,-1.5,Math.PI/2,6)});
-
+const cola=listas.map(l=>l[1].slice());
+estante(-5.7,-1,Math.PI/2,13,0);estante(5.7,-1,-Math.PI/2,13,0);
+estante(-1.86,-1.5,-Math.PI/2,6,0);estante(-1.54,-1.5,Math.PI/2,6,1);
+estante(1.54,-1.5,-Math.PI/2,6,2);estante(1.86,-1.5,Math.PI/2,6,0);
 document.fonts.load('56px Bungee').catch(()=>{}).then(()=>{
   rotulo('VIDEOCLUB','#ff3d8b',6,0,2.7,-8.9);
   rotulo('ESTRENOS','#ffd400',3,0,1.7,-8.9);
-  rotulo('ACCIÓN','#21c7c2',2.4,-5.9,2.6,-1,Math.PI/2);
-  rotulo('COMEDIA','#ffd400',2.4,5.9,2.6,-1,-Math.PI/2);
+  rotulo('ACCIÓN','#21c7c2',2.4,-5.9,3,-1,Math.PI/2);
+  rotulo('DRAMA','#ff3d8b',1.6,-1.7,3,1.9,0);
+  rotulo('HISTÓRICA','#21c7c2',1.6,1.7,3,1.9,0);
+  rotulo('ACCIÓN','#ffd400',2.4,5.9,3,-1,-Math.PI/2);
   rotulo('REBOBINA ANTES DE DEVOLVER','#21c7c2',5,0,2.4,8.9,Math.PI);
 });
 
@@ -77,7 +81,7 @@ cv.onpointerup=e=>{ult=null;if(Math.hypot(e.clientX-ini[0],e.clientY-ini[1])>6)r
   ray.setFromCamera({x:e.clientX/innerWidth*2-1,y:1-e.clientY/innerHeight*2},C);
   const h=ray.intersectObjects(tocables)[0];if(!h||h.distance>5)return;
   const [t,g]=pelis[h.object.userData.k];ficha.querySelector('h2').textContent=t;
-  ficha.querySelector('p').textContent=g+'. Carátula de prueba: aquí irá la sinopsis de tu película.';ficha.hidden=false};
+  ficha.querySelector('p').textContent=g;ficha.hidden=false};
 document.getElementById('cerrar').onclick=()=>ficha.hidden=true;
 
 const libre=(x,z)=>Math.abs(x)<5.3&&Math.abs(z)<8.5&&!(Math.abs(Math.abs(x)-1.7)<.65&&z>-4.8&&z<1.8);
@@ -91,7 +95,7 @@ boton.onclick=async()=>{try{const s=await navigator.xr.requestSession('immersive
   rig.position.set(0,0,6);rig.rotation.y=0;
   s.addEventListener('end',()=>{rig.position.set(0,0,0);rig.rotation.y=0;C.position.set(0,1.6,7);C.rotation.set(0,0,0)});
   await R.xr.setSession(s)}catch(e){alert('No se pudo abrir la realidad virtual: '+e.message)}};
-const dorsos=pelis.map(([t,g],i)=>mat({map:tex(256,384,c=>{c.fillStyle=cols[i];c.fillRect(0,0,256,384);c.fillStyle='#fff';c.fillRect(16,16,224,352);c.fillStyle='#1b1446';c.textAlign='center';c.font='bold 26px sans-serif';c.fillText(t,128,70,210);c.font='22px sans-serif';c.fillText(g,128,110);c.fillText('Carátula de prueba.',128,190);c.fillText('Aquí irá la sinopsis.',128,222)})}));
+function dorso(k){return mat({map:tex(256,384,c=>{c.fillStyle=cols[k%8];c.fillRect(0,0,256,384);c.fillStyle='#fff';c.fillRect(16,16,224,352);c.fillStyle='#1b1446';c.textAlign='center';c.font='bold 28px sans-serif';texto(c,pelis[k][0],128,80,200,34);c.font='22px sans-serif';c.fillText(pelis[k][1],128,340)})})}
 const geoCinta=new THREE.BoxGeometry(.2,.3,.05);
 [0,1].forEach(i=>{
   const m=R.xr.getController(i);rig.add(m);
@@ -102,7 +106,7 @@ const geoCinta=new THREE.BoxGeometry(.2,.3,.05);
     ray.ray.origin.setFromMatrixPosition(m.matrixWorld);ray.ray.direction.set(0,0,-1).transformDirection(m.matrixWorld);
     const h=ray.intersectObjects(tocables)[0];if(!h||h.distance>4)return;
     const k=h.object.userData.k,l=mat({color:'#111'});
-    cinta=new THREE.Mesh(geoCinta,[l,l,l,l,caratulas[k],dorsos[k]]);cinta.position.set(0,.08,-.12);m.add(cinta)});
+    cinta=new THREE.Mesh(geoCinta,[l,l,l,l,caratula(k),dorso(k)]);cinta.position.set(0,.08,-.12);m.add(cinta)});
 });
 let girado=false;
 function moverVR(d){
