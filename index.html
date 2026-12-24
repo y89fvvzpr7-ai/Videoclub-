@@ -1,0 +1,136 @@
+<!doctype html>
+<html lang="es"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Videoclub 90</title>
+<meta name="claude:search" content="Videoclub en 3D con ambiente de los años 90. Se pasea en primera persona entre estanterías y se eligen carátulas de prueba para leer su ficha.">
+<link href="https://fonts.googleapis.com/css2?family=Bungee&family=Karla:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--fondo:#1b1446;--amar:#ffd400;--rosa:#ff3d8b;--texto:#fff}
+html,body{margin:0;height:100%;overflow:hidden;background:var(--fondo);color:var(--texto);font:15px Karla,sans-serif;touch-action:none}
+canvas{display:block}
+#ayuda{position:fixed;top:0;left:0;right:0;padding:calc(8px + env(safe-area-inset-top,0px)) 12px 8px;text-align:center;background:#1b1446cc}
+#ficha{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(90px + env(safe-area-inset-bottom,0px));width:min(320px,86%);background:var(--amar);color:#1b1446;padding:14px;border:4px solid #1b1446}
+#ficha h2{font:20px Bungee,sans-serif;margin:0 0 6px}
+button{font:700 18px Karla,sans-serif;background:var(--rosa);color:#fff;border:0;padding:10px 16px}
+#pad{position:fixed;bottom:calc(14px + env(safe-area-inset-bottom,0px));left:0;right:0;display:flex;gap:8px;justify-content:center}
+</style></head><body>
+<div id="ayuda">Arrastra para mirar. Muévete con las flechas y toca una carátula.</div>
+<div id="ficha" hidden><h2></h2><p></p><button id="cerrar">Devolver a la estantería</button></div>
+<button id="vr" hidden style="position:fixed;right:10px;bottom:calc(70px + env(safe-area-inset-bottom,0px))">Entrar en VR</button>
+<div id="pad"><button data-k="a" aria-label="Izquierda">◀</button><button data-k="w" aria-label="Avanzar">▲</button><button data-k="s" aria-label="Retroceder">▼</button><button data-k="d" aria-label="Derecha">▶</button></div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+const R=new THREE.WebGLRenderer({antialias:false});
+R.setPixelRatio(Math.min(devicePixelRatio,1.5));document.body.prepend(R.domElement);
+const S=new THREE.Scene(),C=new THREE.PerspectiveCamera(70,1,.1,60);
+S.background=new THREE.Color('#1b1446');C.rotation.order='YXZ';C.position.set(0,1.6,7);
+function size(){R.setSize(innerWidth,innerHeight);C.aspect=innerWidth/innerHeight;C.updateProjectionMatrix()}
+onresize=size;size();
+function tex(w,h,f){const c=document.createElement('canvas');c.width=w;c.height=h;f(c.getContext('2d'));return new THREE.CanvasTexture(c)}
+function plano(w,h,mat,x,y,z,ry=0,rx=0){const m=new THREE.Mesh(new THREE.PlaneGeometry(w,h),mat);m.position.set(x,y,z);m.rotation.set(rx,ry,0);S.add(m);return m}
+function caja(w,h,d,col,x,y,z){const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),new THREE.MeshBasicMaterial({color:col}));m.position.set(x,y,z);S.add(m)}
+const mat=o=>new THREE.MeshBasicMaterial(o);
+
+// moqueta noventera
+const moq=tex(256,256,g=>{g.fillStyle='#24195c';g.fillRect(0,0,256,256);const col=['#ff3d8b','#ffd400','#21c7c2'];for(let i=0;i<60;i++){g.fillStyle=col[i%3];g.save();g.translate(Math.random()*256,Math.random()*256);g.rotate(Math.random()*6);g.fillRect(0,0,14,4);g.restore()}});
+moq.wrapS=moq.wrapT=THREE.RepeatWrapping;moq.repeat.set(5,7);
+plano(12,18,mat({map:moq}),0,0,0,0,-Math.PI/2);
+plano(12,18,mat({color:'#d9d4ee'}),0,3.4,0,0,Math.PI/2);
+[[12,0,-9,0],[12,0,9,Math.PI],[18,-6,0,Math.PI/2],[18,6,0,-Math.PI/2]].forEach(([w,x,z,r])=>plano(w,3.4,mat({color:'#2b3fbf'}),x,1.7,z,r));
+for(let z=-6;z<=6;z+=4)caja(2,.05,.3,'#ffffff',0,3.37,z);
+
+function rotulo(t,col,w,x,y,z,ry=0){plano(w,w/4,mat({transparent:true,map:tex(512,128,g=>{g.textAlign='center';g.textBaseline='middle';g.font='56px Bungee,Impact,sans-serif';g.shadowColor=col;g.shadowBlur=24;g.fillStyle=col;g.fillText(t,256,64,490);g.fillStyle='#fff';g.shadowBlur=6;g.fillText(t,256,64,490)})}),x,y,z,ry)}
+
+const pelis=[['Noche de neón','Acción'],['El último casete','Drama'],['Robot en apuros','Comedia'],['La casa del sótano','Terror'],['Planeta Chicle','Ciencia ficción'],['Dos polis y un loro','Comedia'],['Marea roja','Aventuras'],['Verano del 94','Romance']];
+const cols=['#ff3d8b','#ffd400','#21c7c2','#ff7a1a','#7b2ff7','#1f9d55','#d7263d','#2274e0'];
+const caratulas=pelis.map(([t,g],i)=>mat({map:tex(128,192,c=>{c.fillStyle=cols[i];c.fillRect(0,0,128,192);c.fillStyle='#111';c.beginPath();c.arc(64,128,34+i*2,0,7);c.fill();c.fillStyle='#fff';c.fillRect(0,8,128,62);c.fillStyle='#1b1446';c.font='bold 17px sans-serif';c.textAlign='center';const p=t.split(' '),m=Math.ceil(p.length/2);c.fillText(p.slice(0,m).join(' '),64,34,120);c.fillText(p.slice(m).join(' '),64,56,120)})}));
+
+const tocables=[];
+function estante(x,z,ry,largo){
+  const g=new THREE.Group();g.position.set(x,0,z);g.rotation.y=ry;S.add(g);
+  const geo=new THREE.PlaneGeometry(.34,.5),n=Math.floor(largo/.42);
+  [.45,1.08,1.71].forEach((y,f)=>{
+    const b=new THREE.Mesh(new THREE.BoxGeometry(largo,.06,.25),mat({color:'#ffd400'}));b.position.set(0,y-.28,0);g.add(b);
+    for(let i=0;i<n;i++){const k=(i*3+f*5+Math.abs(Math.round(x+z)))%8,m=new THREE.Mesh(geo,caratulas[k]);m.position.set((i-(n-1)/2)*.42,y,.05);m.userData.k=k;g.add(m);tocables.push(m)}
+  });
+  const fondo=new THREE.Mesh(new THREE.BoxGeometry(largo,2,.06),mat({color:'#15102f'}));fondo.position.set(0,1,-.1);g.add(fondo);
+}
+estante(-5.7,-1,Math.PI/2,13);estante(5.7,-1,-Math.PI/2,13);
+[-1.7,1.7].forEach(x=>{estante(x-.16,-1.5,-Math.PI/2,6);estante(x+.16,-1.5,Math.PI/2,6)});
+
+document.fonts.load('56px Bungee').catch(()=>{}).then(()=>{
+  rotulo('VIDEOCLUB','#ff3d8b',6,0,2.7,-8.9);
+  rotulo('ESTRENOS','#ffd400',3,0,1.7,-8.9);
+  rotulo('ACCIÓN','#21c7c2',2.4,-5.9,2.6,-1,Math.PI/2);
+  rotulo('COMEDIA','#ffd400',2.4,5.9,2.6,-1,-Math.PI/2);
+  rotulo('REBOBINA ANTES DE DEVOLVER','#21c7c2',5,0,2.4,8.9,Math.PI);
+});
+
+const teclas={},alias={arrowup:'w',arrowdown:'s',arrowleft:'a',arrowright:'d'};
+const tecla=(e,v)=>{const k=e.key.toLowerCase();teclas[alias[k]||k]=v};
+onkeydown=e=>tecla(e,1);onkeyup=e=>tecla(e,0);onblur=()=>{for(const k in teclas)teclas[k]=0};
+document.querySelectorAll('[data-k]').forEach(b=>{b.onpointerdown=()=>teclas[b.dataset.k]=1;b.onpointerup=b.onpointerleave=b.onpointercancel=()=>teclas[b.dataset.k]=0});
+let ini,ult;const cv=R.domElement,ray=new THREE.Raycaster(),ficha=document.getElementById('ficha');
+cv.onpointerdown=e=>{ini=ult=[e.clientX,e.clientY];cv.setPointerCapture(e.pointerId)};
+cv.onpointermove=e=>{if(!ult)return;C.rotation.y+=(e.clientX-ult[0])*.004;C.rotation.x=Math.max(-.8,Math.min(.8,C.rotation.x+(e.clientY-ult[1])*.004));ult=[e.clientX,e.clientY]};
+cv.onpointerup=e=>{ult=null;if(Math.hypot(e.clientX-ini[0],e.clientY-ini[1])>6)return;
+  ray.setFromCamera({x:e.clientX/innerWidth*2-1,y:1-e.clientY/innerHeight*2},C);
+  const h=ray.intersectObjects(tocables)[0];if(!h||h.distance>5)return;
+  const [t,g]=pelis[h.object.userData.k];ficha.querySelector('h2').textContent=t;
+  ficha.querySelector('p').textContent=g+'. Carátula de prueba: aquí irá la sinopsis de tu película.';ficha.hidden=false};
+document.getElementById('cerrar').onclick=()=>ficha.hidden=true;
+
+const libre=(x,z)=>Math.abs(x)<5.3&&Math.abs(z)<8.5&&!(Math.abs(Math.abs(x)-1.7)<.65&&z>-4.8&&z<1.8);
+
+// --- realidad virtual ---
+R.xr.enabled=true;
+const rig=new THREE.Group();S.add(rig);rig.add(C);
+const boton=document.getElementById('vr');
+if(navigator.xr)navigator.xr.isSessionSupported('immersive-vr').then(ok=>boton.hidden=!ok);
+boton.onclick=async()=>{try{const s=await navigator.xr.requestSession('immersive-vr',{optionalFeatures:['local-floor']});
+  rig.position.set(0,0,6);rig.rotation.y=0;
+  s.addEventListener('end',()=>{rig.position.set(0,0,0);rig.rotation.y=0;C.position.set(0,1.6,7);C.rotation.set(0,0,0)});
+  await R.xr.setSession(s)}catch(e){alert('No se pudo abrir la realidad virtual: '+e.message)}};
+const dorsos=pelis.map(([t,g],i)=>mat({map:tex(256,384,c=>{c.fillStyle=cols[i];c.fillRect(0,0,256,384);c.fillStyle='#fff';c.fillRect(16,16,224,352);c.fillStyle='#1b1446';c.textAlign='center';c.font='bold 26px sans-serif';c.fillText(t,128,70,210);c.font='22px sans-serif';c.fillText(g,128,110);c.fillText('Carátula de prueba.',128,190);c.fillText('Aquí irá la sinopsis.',128,222)})}));
+const geoCinta=new THREE.BoxGeometry(.2,.3,.05);
+[0,1].forEach(i=>{
+  const m=R.xr.getController(i);rig.add(m);
+  m.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(),new THREE.Vector3(0,0,-1.5)]),new THREE.LineBasicMaterial({color:'#ffd400'})));
+  let cinta=null;
+  m.addEventListener('selectstart',()=>{
+    if(cinta){m.remove(cinta);cinta=null;return}
+    ray.ray.origin.setFromMatrixPosition(m.matrixWorld);ray.ray.direction.set(0,0,-1).transformDirection(m.matrixWorld);
+    const h=ray.intersectObjects(tocables)[0];if(!h||h.distance>4)return;
+    const k=h.object.userData.k,l=mat({color:'#111'});
+    cinta=new THREE.Mesh(geoCinta,[l,l,l,l,caratulas[k],dorsos[k]]);cinta.position.set(0,.08,-.12);m.add(cinta)});
+});
+let girado=false;
+function moverVR(d){
+  const s=R.xr.getSession();if(!s)return;
+  const e=C.matrixWorld.elements;
+  for(const src of s.inputSources){
+    const g=src.gamepad;if(!g||g.axes.length<4)continue;
+    const jx=g.axes[2],jy=g.axes[3],hx=e[12],hz=e[14];
+    if(src.handedness==='left'){
+      let fx=-e[8],fz=-e[10];const n=Math.hypot(fx,fz)||1;fx/=n;fz/=n;
+      const f=Math.abs(jy)>.2?-jy:0,l=Math.abs(jx)>.2?jx:0,dx=(fx*f-fz*l)*d*.6,dz=(fz*f+fx*l)*d*.6;
+      if(libre(hx+dx,hz))rig.position.x+=dx;
+      if(libre(hx,hz+dz))rig.position.z+=dz;
+    }else{
+      if(Math.abs(jx)<.3)girado=false;
+      else if(!girado&&Math.abs(jx)>.7){girado=true;const a=-Math.sign(jx)*Math.PI/6,rx=rig.position.x-hx,rz=rig.position.z-hz;
+        rig.position.x=hx+rx*Math.cos(a)+rz*Math.sin(a);rig.position.z=hz-rx*Math.sin(a)+rz*Math.cos(a);rig.rotation.y+=a}
+    }
+  }
+}
+let antes=0;
+R.setAnimationLoop(t=>{
+  const d=Math.min((t-antes)/1000,.05)*3;antes=t;
+  if(R.xr.isPresenting){moverVR(d);R.render(S,C);return}
+  const f=(teclas.w||0)-(teclas.s||0),l=(teclas.d||0)-(teclas.a||0),a=C.rotation.y;
+  const x=C.position.x+(-Math.sin(a)*f+Math.cos(a)*l)*d,z=C.position.z+(-Math.cos(a)*f-Math.sin(a)*l)*d;
+  if(libre(x,C.position.z))C.position.x=x;
+  if(libre(C.position.x,z))C.position.z=z;
+  R.render(S,C);
+});
+</script></body></html>
