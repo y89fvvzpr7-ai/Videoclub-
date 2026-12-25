@@ -26,6 +26,9 @@ try{
   cambia('try{cerca(t)}','puertas9();try{cerca(t)}');
   h=h.replace('if(i<2)poster(','if(false)poster(').replace("  poster(t,a,b,dib[i],-3.6+i*2.4,1.45,8.95,Math.PI);\n","");
   h=h.replace('caratula(k),dorso(k)','cubierta(k),dorso(k)');
+  cambia('const teclas=',"var giradoGo=false;\nfunction moverGo(d){\n  const s=R.xr.getSession();if(!s)return;\n  const mandos=Array.from(s.inputSources).filter(x=>x.gamepad);if(mandos.length!==1)return;\n  const g=mandos[0].gamepad,a=g.axes;if(a.length<2)return;\n  let jx=a[0]||0,jy=a[1]||0;if(a.length>3&&Math.hypot(a[2],a[3])>Math.hypot(jx,jy)){jx=a[2];jy=a[3]}\n  const pulsado=[2,3].some(i=>g.buttons[i]&&g.buttons[i].pressed);\n  if(!pulsado){giradoGo=false;return}\n  const e=C.matrixWorld.elements,hx=e[12],hz=e[14];\n  if(Math.abs(jx)>Math.abs(jy)&&Math.abs(jx)>.4){\n    if(!giradoGo){giradoGo=true;const an=-Math.sign(jx)*Math.PI/6,rx=rig.position.x-hx,rz=rig.position.z-hz;\n      rig.position.x=hx+rx*Math.cos(an)+rz*Math.sin(an);rig.position.z=hz-rx*Math.sin(an)+rz*Math.cos(an);rig.rotation.y+=an}\n  }else{\n    let fx=-e[8],fz=-e[10];const n=Math.hypot(fx,fz)||1,p=(jy>.3?-1:1)*d*.6,dx=fx/n*p,dz=fz/n*p;\n    if(libre(hx+dx,hz))rig.position.x+=dx;\n    if(libre(hx,hz+dz))rig.position.z+=dz;\n  }\n}\n"+'const teclas=');
+  cambia('moverVR(d);','moverVR(d);moverGo(d);');
+  h=h.replace('if(!g||g.axes.length<4)continue;','if(!g||g.axes.length<4||Array.from(s.inputSources).filter(x=>x.gamepad).length<2)continue;');
   document.open();document.write(h);document.close();
 }catch(e){document.body.textContent=e.message}
 })();
