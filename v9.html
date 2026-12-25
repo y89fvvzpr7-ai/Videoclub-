@@ -18,6 +18,8 @@ try{
   cambia("...(year?{year}:{})})).results[0];","...(year?{year}:{})})).results[0]||(year?(await api('/search/movie',{query:q,language:'es-ES'})).results[0]:undefined);");
   cambia('const teclas=',LAZY+'const teclas=');
   cambia('animar(t);moverGente(t);puerta();','animar(t);moverGente(t);puerta();cerca(t);');
+  cambia('cerca(t);','try{cerca(t)}catch(e){avisa(e.message)}');
+  cambia('<head>','<head><script>function avisa(m){let d=document.getElementById("err");if(!d){d=document.createElement("div");d.id="err";d.style.cssText="position:fixed;left:8px;right:8px;top:120px;z-index:99;background:#fff;color:#000;padding:10px;font:14px monospace";document.documentElement.appendChild(d)}if(d.textContent.length<600)d.textContent+=m+" | "}addEventListener("error",e=>avisa((e.message||"No se pudo cargar "+(e.target&&e.target.src))+" línea "+e.lineno+":"+e.colno),true)<\/script>');
   document.open();document.write(h);document.close();
 }catch(e){document.body.textContent=e.message}
 })();
